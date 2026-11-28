@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140b08"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mars Sondaj">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Mars Sondaj ve Mühendislik — Ceylan &amp; Gökhan</title>
+<script src="vendor/peerjs.min.js"></script>
+<style>
+:root{--p:rgba(26,15,11,.93);--c:rgba(41,23,17,.95);--b:rgba(251,146,60,.25);--t:#fff7ed;--m:#d6b6a5;--cy:#38bdf8;--er:#ef4444;--ok:#22c55e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:radial-gradient(circle at 50% 0,#3b1c10,#150c09 62%,#0e0806);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100%;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{max-width:1000px;margin:0 auto;padding:12px 14px 170px}
+.panel,.top{background:var(--p);border:1px solid var(--b);border-radius:16px;padding:13px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:0;font-size:1rem}p{margin:2px 0 0;font-size:.78rem;color:var(--m)}
+input,select,button,a.btn{font:inherit;font-size:.85rem;border-radius:10px;border:1px solid var(--b);background:#22130e;color:var(--t);padding:9px 11px}
+button{border:0;background:linear-gradient(135deg,#ea580c,#f59e0b);color:#160803;font-weight:700;cursor:pointer}
+button.sec{background:#2b1812;color:var(--t);border:1px solid var(--b);font-weight:600}
+button:active{transform:scale(.97)}button:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ph{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;align-items:center}
+.badge{font-size:.72rem;padding:4px 10px;border-radius:99px;background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.35);font-weight:600}
+.badge.er{background:rgba(239,68,68,.18);color:#fca5a5;border-color:rgba(239,68,68,.45)}.badge.ok{background:rgba(34,197,94,.16);color:#86efac;border-color:rgba(34,197,94,.4)}
+canvas{display:block;width:100%;height:235px;border-radius:12px;border:1px solid var(--b);margin-bottom:9px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:9px}
+@media(max-width:640px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.mt{background:var(--c);border-radius:11px;padding:7px 9px}.mt small{display:block;font-size:.65rem;color:var(--m)}.mt b{font-size:.92rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0}
+.card{background:var(--c);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:9px;font-size:.78rem;cursor:pointer}
+.card.sel{border-color:var(--cy);box-shadow:0 0 0 1px rgba(56,189,248,.45)}.card h4{margin:0 0 3px;font-size:.84rem;color:#fde68a}.card p{margin:0;font-size:.74rem;line-height:1.3}
+.box{background:var(--c);border-radius:12px;padding:9px 11px;font-size:.8rem}.box input{width:100%;padding:0;accent-color:#f59e0b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:800px){.two{grid-template-columns:1fr}}
+#log{max-height:140px;overflow:auto;display:flex;flex-direction:column;gap:5px;font-size:.78rem;margin-top:8px}
+#log div{padding:6px 9px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid #f59e0b;color:var(--m)}#log .er{border-color:var(--er);color:#fecaca}#log .ok{border-color:var(--ok);color:#bbf7d0}
+#rep{display:none;background:rgba(15,36,48,.93);border:1px solid rgba(56,189,248,.45);border-radius:16px;padding:13px;margin-bottom:12px;font-size:.82rem}
+.dock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:10px;background:rgba(18,10,7,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--b);border-radius:20px;padding:8px 12px}
+.as{display:flex;flex-direction:column;align-items:center;opacity:.65;transform:scale(.92);transition:.25s}.as.on{opacity:1;transform:scale(1.05)}.as.hug{transform:translateX(8px) scale(1.1);opacity:1}
+.as .bx{width:60px;height:60px;border-radius:15px;border:2px solid transparent;background:radial-gradient(circle at top,#5c2814,#1b0e0a);display:flex;align-items:center;justify-content:center}
+.as.on .bx{border-color:var(--cy);box-shadow:0 0 14px rgba(56,189,248,.45)}.as.al .bx{border-color:var(--er);box-shadow:0 0 16px rgba(239,68,68,.65)}
+.as b{font-size:.72rem;margin-top:3px}.as small{font-size:.62rem;color:var(--m)}
+#heart{position:fixed;left:84px;bottom:100px;font-size:2rem;z-index:60;pointer-events:none;opacity:0;transition:.6s}#heart.show{opacity:1;transform:translateY(-28px) scale(1.25)}
+</style></head><body>
+<div id="heart">💙</div>
+<div class="app">
+<div class="top"><div><h1>MARS SONDAJ VE MÜHENDİSLİK</h1><p id="net">Bağlı değil</p></div><a class="btn" href="index.html" style="text-decoration:none">← Düello</a></div>
+<div id="login" class="panel"><b>Odaya gir</b><div class="row">
+<select id="role"><option value="gokhan">Gökhan — Mühendislik ve Üretim</option><option value="ceylan">Ceylan — Sondaj ve Operasyon</option></select>
+<input id="pass" type="password" placeholder="Ortak oda şifresi" autocomplete="off"><button id="go">Odaya Bağlan</button></div>
+<p>İkiniz de aynı şifreyi yazın. Gökhan oyunu barındırır, önce Gökhan girsin.</p></div>
+<div id="rep"></div>
+<div class="panel"><div class="ph"><b id="stage"></b><span id="phase" class="badge"></span></div>
+<canvas id="cv" width="980" height="235"></canvas>
+<div class="metrics"><div class="mt"><small>DERİNLİK</small><b id="mD"></b></div><div class="mt"><small>FORMASYON</small><b id="mF"></b></div><div class="mt"><small>TORK / TİTREŞİM</small><b id="mT"></b></div><div class="mt"><small>UÇ / KUYU SICAKLIĞI</small><b id="mH"></b></div><div class="mt"><small>HAT DEBİSİ</small><b id="mQ"></b></div><div class="mt"><small>ROP</small><b id="mR"></b></div><div class="mt"><small>WOB</small><b id="mW"></b></div><div class="mt"><small>SOL / KALAN</small><b id="mS"></b></div><div class="mt"><small>ENERJİ</small><b id="mE"></b></div></div>
+<div id="mon" class="grid"></div>
+<div class="box"><div style="display:flex;justify-content:space-between"><span>İlerleme / devir kademesi (Ceylan)</span><b id="rl"></b></div><input id="rate" type="range" min="1" max="5" value="2"></div>
+<div class="row"><button id="adv">Kuyuyu İlerlet</button><button id="wat" class="sec">Su Katmanını Tara</button><button id="wt" class="sec">Bekle ve Şarj Ol (+1 sol)</button><button id="ur" class="sec">Underreamer Aç (6 enerji)</button></div></div>
+<details class="panel"><summary><b>Sondaj Sözlüğü</b> (dokun)</summary><div style="font-size:.8rem;line-height:1.5;margin-top:8px">
+<p><b>ROP</b> (Rate of Penetration): ilerleme hızı, m/sa. WOB ve devirle artar, ama uç aşınır.</p>
+<p><b>WOB</b> (Weight on Bit): uç üzerindeki ağırlık, kN. Artarsa ROP ve tork artar, uç yükü de artar.</p>
+<p><b>RPM</b> ve <b>Tork</b>: uçun dönüş hızı ve onu döndürmek için gereken moment. Tork aniden fırlarsa uç sıkışıyor olabilir.</p>
+<p><b>Underreamer</b>: ucun arkasından kuyu çapını genişleten alet. Kuyu duvarı ile boru arasındaki boşluğu açar, sıkışmayı azaltır.</p>
+<p><b>BHA</b> (Bottom Hole Assembly): kuyu dibi donanımı. Uç, ağırlık boruları, stabilizer ve araçlar.</p>
+<p><b>Stick-slip</b>: ucun takılıp birden boşalarak dönmesi. Burulma titreşimi yapar, ucu ve dişlileri yorar.</p>
+<p><b>Sirkülasyon / hole cleaning</b>: akışkanın kesintileri (cuttings) kuyudan dışarı taşıması. Yetmezse kuyu tıkanır.</p>
+<p><b>SPP</b> (Standpipe Pressure): pompa basıncı. Hat tıkanınca artar, debi düşer.</p>
+<p><b>Stuck pipe</b>: sondaj borusunun kuyuda sıkışması. En pahalı arızalardan biri.</p></div></details>
+<div class="two">
+<div class="panel"><div class="ph"><b>Eski Görevlerin Kalıntıları</b><span class="badge" id="who"></span></div><div id="wrecks" class="grid"></div></div>
+<div class="panel"><div class="ph"><b>Tezgâh: Sök, Üret, Tak</b><span id="fb" class="badge ok">Sistem dengede</span></div><p id="fd" style="margin-bottom:8px">Arıza yok.</p><div id="bp"></div><div id="qs"></div>
+<div class="row"><button id="dis" class="sec">Arızalıyı Sök</button><button id="mac">Tezgâhta Üret</button><button id="ins">Tak ve Test Et</button></div></div></div>
+<div class="panel"><div class="ph"><b>Ares-IV Görev Arşivi</b><span class="badge" id="dc"></span></div><div id="diary"></div></div>
+<div class="panel"><div class="ph"><b>Gizli Mektup</b><span class="badge" id="ls"></span></div><p>Mektubunu yaz. Partnerin, sol 10'da ya da su bulunduğunda okuyabilir.</p><textarea id="lt" maxlength="500" rows="4" style="width:100%;margin-top:6px;border-radius:10px;border:1px solid var(--b);background:#22130e;color:var(--t);padding:9px;font:inherit"></textarea><div class="row"><button id="lsv">Mektubu Kaydet</button></div><div id="lp" class="box" style="margin-top:8px"></div></div>
+<div class="panel"><div class="ph"><b>Görev Günlüğü</b><button id="reset" class="sec" style="display:none">Yeni Seans</button></div><div id="log"></div></div>
+</div>
+<div class="dock">
+<div id="aG" class="as"><div class="bx"><svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="27" r="17" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="32" cy="28" r="12" fill="#f2c49b"/><path d="M22 23c1-7 19-7 20 0-2-2-18-2-20 0z" fill="#1e293b"/><rect x="25" y="24" width="5" height="2" rx="1" fill="#1e293b"/><rect x="34" y="24" width="5" height="2" rx="1" fill="#1e293b"/><circle cx="28" cy="28" r="1.6" fill="#0f172a"/><circle cx="36" cy="28" r="1.6" fill="#0f172a"/><path d="M25 32c1 4 13 4 14 0" stroke="#451a03" stroke-width="2" fill="none"/><path d="M18 58c1-10 7-14 14-14s13 4 14 14z" fill="#f8fafc" stroke="#475569" stroke-width="2"/><circle id="lG" cx="32" cy="11" r="3" fill="#38bdf8"/></svg></div><b>Gökhan</b><small id="sG"></small></div>
+<div id="aC" class="as on"><div class="bx"><svg viewBox="0 0 64 64" width="54" height="54"><circle cx="32" cy="27" r="17" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><circle cx="32" cy="28" r="12" fill="#fde68a"/><path d="M21 26c0-8 22-8 22 0v9H21z" fill="#7dd3fc"/><circle cx="28" cy="27" r="1.7" fill="#1e293b"/><circle cx="36" cy="27" r="1.7" fill="#1e293b"/><path d="M29 32q3 3 6 0" stroke="#9f1239" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M18 58c1-10 7-14 14-14s13 4 14 14z" fill="#f8fafc" stroke="#475569" stroke-width="2"/><circle cx="38" cy="49" r="2.6" fill="#e11d48"/><circle id="lC" cx="32" cy="11" r="3" fill="#38bdf8"/></svg></div><b>Ceylan</b><small id="sC"></small></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),KEY="mars_duel_v2";
+const ICE=[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}];
+const F=[[18,"Gevşek Regolit",["Tork–Derinlik","Toz ve Debi Akışı","Düşük Konveksiyonlu Isı Atımı"]],[36,"Kırıklı Bazalt Damarı",["Tork Sıçraması","Titreşim Spektrumu","Sürtünme Isısı"]],[52,"Donmuş Buz Merceği",["Gizli Isı / Faz Değişimi","-60 °C Soğuk Tokluk","Hat Debisi ve Basıncı"]],[999,"Derin Kırık ve Su Zonu",["Termal Gradyan","Sızdırmazlık ve Akış","Rezonans Sınırı"]]];
+const W=[{id:"rover",t:"Ares-IV Keşif Robotu",n:"Gövde: 316L ve 7075-T6. İkisi de düşük sıcaklıkta sünekliğini korur.",k:"cold"},
+{id:"shield",t:"Isı Kalkanı ve Radyatör Paneli",n:"Ablatif kalkan yalıtkandır. Arkadaki Al-Cu radyatör paneli yüksek ısıl iletkenliğe sahiptir.",k:"heat"},
+{id:"strut",t:"İniş Ayağı ve Valf Hattı",n:"Ti-6Al-4V gövde, PTFE ve Viton sızdırmazlık burçları.",k:"flow"},
+{id:"bunk",t:"Ranza Çeliği",n:"Düşük karbonlu ferritik çelik. Çok soğukta gevrek kırılma riski taşır.",k:"none"}];
+const P=[{id:"bit",t:"Matkap Ucu",k:"cold"},{id:"bush",t:"Isı Burcu",k:"heat"},{id:"mod",t:"Debi ve Sızdırmazlık Modülü",k:"flow"}];
+const DI=[["Ares-IV · Sol 3 · Yer radarı","Buz tabakasının altında, yaklaşık 50 m derinde yüksek dielektrik sabitli bir katman var. Su olma olasılığı yüksek. Sondaj modülü etkinleştirildi."],
+["Ares-IV · Sol 9 · Kuyu verisi","Tork birden 930 Nm'ye çıktı, matkap ucu kırıldı. Uç düşük karbonlu çelikten yapılmıştı ve -68 °C'de gevrek kırıldı. Yer ekibi notu: soğukta tok kalan malzeme seçilmeliydi."],
+["Ares-IV · Sol 14 · Hat verisi","Debi 4 L/dk'ya düştü, kırıntılar hatta birikti. Valf ve sızdırmazlık hattı bu basınca yetmedi."],
+["Ares-IV · Sol 18 · Isı verisi","Burç sıcaklığı 80 °C'yi aştı. Radyatör yüzeyi ablatif kaplıydı, ısıyı atamadı, hapsetti."],
+["Yer Kontrol · Sol 21","Ares-IV için acele emri verildi: kademe yükseltilsin. Mühendisler karşı çıktı, ama takvim baskısı kazandı."],
+["Ares-IV · Sol 25 · Kuyu verisi","Buz merceğine girildi. Tork 900 Nm'yi aştı, ilerleme sürdürüldü. Titreşim sınır değerlerde."],
+["Ares-IV · Sol 27 · Son paket","Derinlik 52,4 m. Su sinyali doğrulandı. Ardından sinyal kesildi, tork ve debi verisi alınamadı."],
+["Yer Kontrol · Arşiv notu","Ares-IV kurtarılamadı. Size notumuz: acele etmeyin, parçayı malzemesine göre seçin, ısıyı sayın, yavaş gidin. Su orada, 52 m'nin altında."]];
+const MC=[["unitorna","Üniversal torna","Elle işlenir, tek parça için esnek"],["cnctorna","CNC torna","Programlı, tekrarlanabilir tolerans"],["cncfreze","CNC freze","Prizmatik, flanşlı ve delikli parçalar"]];
+const CT=[["yuksek","Yüksek devir, hafif paso, talaş boşaltma"],["orta","Orta devir, bol soğutma sıvısı, keskin takım"],["dusuk","Düşük devir, yüksek ilerleme, sürekli soğutma"]];
+const FL=[{k:"cold",t:"Tork fırlaması",m:"Ceylan telsizde: \"Tork birden fırladı, BHA'da stick-slip başladı, ardından tok bir çatlama sesi geldi. Kuyu dibi -68 °C.\"",g:{torque:930,vib:3.9,temp:-68,flow:17}},
+{k:"heat",t:"Aşırı ısınma",m:"Ceylan telsizde: \"ROP düştü, uç bölgesinde sıcaklık hızla yükseliyor. Sirkülasyon ısıyı alamıyor gibi.\"",g:{torque:520,vib:1.9,temp:82,flow:16}},
+{k:"flow",t:"Debi düşüşü",m:"Ceylan telsizde: \"Pompa basıncı (SPP) arttı ama debi düştü, kesintiler yukarı çıkmıyor. Hole cleaning kötü.\"",g:{torque:660,vib:2.1,temp:-52,flow:4.2}}];
+const fresh=()=>({depth:14,rate:2,torque:410,vib:1.2,temp:-44,flow:18.5,fault:null,actor:"ceylan",wreck:"rover",part:"bit",dis:false,mac:false,water:false,safe:2,hug:0,diag:false,m:null,c:null,mp:0,machining:false,ream:0,sol:1,energy:100,over:false,left:0,late:false,repairs:0,uses:{rover:2,shield:2,strut:2,bunk:1},letters:{gokhan:"",ceylan:""},logs:[{t:"Görev başladı. İlerleme otomatik kaydedilir, istediğiniz zaman kaldığınız yerden devam edin.",k:"ok"}]});
+let S=fresh(),role=null,code="",peer=null,conn=null,last=0,lastHug=0,tick=0;
+const host=()=>role==="gokhan",other=()=>host()?"ceylan":"gokhan",online=()=>!!(conn&&conn.open),pid=r=>`marsduel-${code}-${r}`,fm=()=>F.find(f=>S.depth<f[0]);
+function log(t,k=""){S.logs.unshift({t,k});S.logs.length=Math.min(S.logs.length,40)}
+function fault(){const f=FL[Math.floor(Math.random()*FL.length)];S.fault={k:f.k,t:f.t,m:f.m};Object.assign(S,f.g);S.actor="gokhan";S.dis=false;S.mac=false;S.left=90;S.late=false;S.diag=false;S.m=null;S.c=null;S.mp=0;S.machining=false;log("ARIZA: "+f.t+". "+f.m,"er")}
+const A={
+advance(f){if(f!=="ceylan"||S.actor!=="ceylan"||S.fault||S.over)return;if(S.energy<=0){log("Enerji bitti. Beklemek ve güneşle şarj etmek zorundasın.","er");return}S.sol++;S.energy=Math.max(0,S.energy-(3+S.rate*1.5)+4);S.depth+=2+S.rate*.4;S.torque=Math.min(900,380+Math.round(S.depth*9+S.rate*35));S.vib=+(1+S.rate*.35+(S.depth%7)*.15).toFixed(1);S.temp=Math.max(-62,-38-Math.round(S.depth*.45));S.flow=Math.max(7,+(20-S.rate*1.4-(S.depth%10)*.25).toFixed(1));log(`Sol ${S.sol}: Ceylan kuyuyu ${S.depth.toFixed(1)} m'ye indirdi (${fm()[1]}), enerji ${Math.round(S.energy)}.`);if(S.safe>0)S.safe--;else if(Math.random()<(.12+.1*Math.max(0,S.rate-2))*(S.ream>0?.4:1))fault();if(S.ream>0)S.ream--;endCheck()},
+wait(f){if(f!=="ceylan"||S.actor!=="ceylan"||S.fault||S.over)return;S.sol++;S.energy=Math.min(100,S.energy+12);log(`Sol ${S.sol}: Ceylan bekledi, paneller şarj oldu (enerji ${Math.round(S.energy)}).`);endCheck()},
+letter(f,t){if(f==="gokhan"||f==="ceylan")S.letters[f]=String(t).slice(0,500)},
+rate(f,v){if(f==="ceylan")S.rate=Math.min(5,Math.max(1,+v|0))},
+water(f){if(f!=="ceylan"||S.actor!=="ceylan"||S.fault)return;if(S.depth>=52){S.water=true;log(`SU BULUNDU! ${S.depth.toFixed(1)} m derinlikte su katmanı doğrulandı.`,"ok")}else log(`Sensör taraması: ${S.depth.toFixed(1)} m'de su katmanı yok, ilerlemeye devam.`)},
+wreck(f,id){if(f==="gokhan"&&W.some(w=>w.id===id))S.wreck=id},
+part(f,id){if(f==="gokhan"&&P.some(p=>p.id===id))S.part=id},
+diagnose(f,k){if(f!=="gokhan"||!S.fault||S.diag)return;if(k===S.fault.k){S.diag=true;log("Teşhis doğrulandı: "+({cold:"soğukta gevrek kırılma",heat:"ısının atılamaması",flow:"hat tıkanması"})[k]+".","ok")}else{S.energy=Math.max(0,S.energy-3);if(!S.late)S.left=Math.max(5,S.left-10);log("Teşhis tutmadı. Göstergeleri ve Ceylan'ın telsiz mesajını tekrar oku. (-3 enerji, -10 sn)","er")}},
+dismantle(f){if(f==="gokhan"&&S.fault&&S.diag&&!S.dis){S.dis=true;S.part=P.find(p=>p.k===S.fault.k).id;log("Gökhan arızalı parçayı kuleden söktü ve teknik resmini çıkardı.")}},
+mach(f,id){if(f!=="gokhan"||!S.dis||S.m||S.machining||S.mac)return;const p=S.part,bad=p==="mod"&&id!=="cncfreze"?"Flanşlı, delikli gövde için freze gerekir.":p!=="mod"&&id==="cncfreze"?"Bu dönel parça frezede değil tornada işlenir.":p==="bush"&&id==="unitorna"?"H7 tolerans için CNC torna daha tekrarlanabilirdir.":"";if(bad){S.energy=Math.max(0,S.energy-2);log(bad+" (-2 enerji)","er");return}S.m=id;log("Tezgâh seçildi: "+MC.find(a=>a[0]===id)[1]+".")},
+cut(f,id){if(f!=="gokhan"||!S.m||S.c||S.machining||S.mac)return;const ok={rover:"orta",shield:"yuksek",strut:"dusuk",bunk:"orta"}[S.wreck];if(id!==ok){S.energy=Math.max(0,S.energy-3);if(S.fault&&!S.late)S.left=Math.max(5,S.left-10);log(({rover:"316L işlenirken pekleşir, düşük ilerlemede sürtünüp sertleşir: orta devir, bol soğutma, keskin takım gerekir.",shield:"Al-Cu alaşımı yumuşaktır: yüksek devir ve hafif paso ile işlenir, talaş yapışmasına dikkat.",strut:"Ti-6Al-4V ısıyı kötü iletir: düşük devir ve sürekli soğutma gerekir.",bunk:"Bu çelik için orta devir ve soğutma uygundur."})[S.wreck]+" (-3 enerji, -10 sn)","er");return}S.c=id;log("Kesme stratejisi uygun, üretim başlayabilir.","ok")},
+machine(f){if(f!=="gokhan"||!S.fault||!S.dis||!S.m||!S.c||S.mac||S.machining)return;const w=W.find(x=>x.id===S.wreck),p=P.find(x=>x.id===S.part);if(w.k!==p.k){log(`${w.t} bu parça için uygun malzeme sunmuyor, başka kalıntı seç.`,"er");return}if((S.uses[S.wreck]||0)<=0){log("Bu kalıntıdan malzeme kalmadı.","er");return}if(S.energy<6){log("Tezgâh için enerji yetmiyor, Ceylan'ın şarj için beklemesi gerek.","er");return}S.uses[S.wreck]--;S.energy-=6;S.machining=true;S.mp=0;log("Kütük tezgâha bağlandı, işleme başladı.")},
+install(f){if(f!=="gokhan"||!S.fault||!S.mac)return;S.fault=null;S.dis=false;S.mac=false;S.diag=false;S.m=null;S.c=null;S.mp=0;S.actor="ceylan";S.safe=2;S.repairs++;S.late=false;Object.assign(S,{torque:440,vib:1.2,temp:-44,flow:18.5});S.hug=Date.now();log("Yeni parça takıldı, sondaj düzgün çalışıyor! Ceylan Gökhan'a sarıldı.","ok")},
+ream(f){if(f!=="ceylan"||S.actor!=="ceylan"||S.fault||S.over||S.energy<6)return;S.energy-=6;S.ream=4;log("Underreamer açıldı: kuyu çapı genişledi, sıkışma riski 4 adım boyunca azaldı.")},
+reset(f){if(f==="gokhan")S=fresh()}};
+function endCheck(){if(S.sol>30&&!S.water&&!S.over){S.over=true;log("Dönüş aracının kalkış penceresi kapandı. Görev bu seferlik başarısız.","er")}}
+function bp(k){const T=(a,b,t)=>`<text x="${a}" y="${b}" fill="#cfe8ff" stroke="none">${t}</text>`,D=' stroke-dasharray="5 3"',R=(a,b,c,d,e="")=>`<rect x="${a}" y="${b}" width="${c}" height="${d}"${e}/>`,L=(a,b,c,d,e="")=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"${e}/>`;let g,nm,mt,tl;
+if(k==="bit"){nm="Matkap ucu";mt="Soğukta tok malzeme (-70 °C'de çatlamamalı)";tl="Ø24 g6";g=R(30,52,110,36)+R(140,42,60,56)+`<polygon points="200,42 252,70 200,98"/>`+L(20,70,265,70,D)+T(40,46,"M24x1.5")+T(146,36,"Ø32")+T(205,38,"118°")+L(30,118,252,118)+T(125,132,"L 110")}
+else if(k==="bush"){nm="Isı burcu";mt="Yüksek ısıl iletkenlik, ısıyı hızla dağıtmalı";tl="Ø28 H7";g=R(70,35,160,70)+R(70,52,160,36,D)+L(55,70,245,70,D)+T(100,30,"Ø40 g6")+T(110,74,"Ø28 H7")+T(232,48,"Ra 1,6")+L(70,118,230,118)+T(135,132,"L 35")}
+else{nm="Debi modülü";mt="Basınca ve korozyona dayanıklı gövde";tl="Ø20 H7";g=R(75,40,150,60)+R(62,28,16,84)+R(222,28,16,84)+R(75,60,150,20,D)+L(55,70,245,70,D)+T(100,36,"Ø60 flanş")+T(105,74,"Ø20 H7")+T(80,122,"4×Ø6 delik")+L(75,138,225,138)+T(190,150,"L 50")}
+return `<p style="margin:8px 0 4px">Çıkan parça: <b>${nm}</b>. Şart: ${mt}.</p><svg viewBox="0 0 300 160" width="100%" style="background:#0b2540;border-radius:10px" fill="none" stroke="#cfe8ff" font-family="monospace" font-size="11">${g}${T(8,154,nm+" · "+tl)}</svg>`}
+function qh(){if(!S.fault)return"";const cd=(a,v,h,t)=>`<div class="card" data-${a}="${v}"><h4>${h}</h4>${t?`<p>${t}</p>`:""}</div>`;
+if(!S.diag)return"<b>Teşhis: belirtilere göre kök neden nedir?</b><div class=grid>"+[["cold","Düşük karbonlu ucun soğukta gevrek kırılması"],["heat","Burçta sürtünme ısısının atılamaması"],["flow","Hatta kırıntı birikmesi ve sızdırmazlık yetersizliği"],["res","Sondaj dizisinde rezonans"]].map(a=>cd("d",a[0],a[1])).join("")+"</div>";
+if(!S.dis)return"<p>Teşhis doğru. Şimdi arızalı parçayı kuleden sök.</p>";
+if(!S.m)return"<b>Bu parça hangi tezgâhta üretilsin?</b><div class=grid>"+MC.map(a=>cd("m",a[0],a[1],a[2])).join("")+"</div>";
+if(!S.c)return"<b>Kesme stratejisi?</b><div class=grid>"+CT.map(a=>cd("c",a[0],a[1])).join("")+"</div>";
+return`<p>Tezgâh: ${esc(MC.find(a=>a[0]===S.m)[1])}. Strateji: ${esc(CT.find(a=>a[0]===S.c)[1])}.</p>`}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function commit(){save();render();if(host()&&online())conn.send({t:"s",s:S})}
+function act(n,a){if(!online())return;if(host()){A[n]&&A[n]("gokhan",a);commit()}else try{conn.send({t:"a",n,a})}catch(e){}}
+function onData(m){if(!m)return;if(m.t==="s"&&!host()){S=m.s;render()}else if(m.t==="a"&&host()&&A[m.n]){A[m.n]("ceylan",m.a);commit()}}
+function setup(c){c.on("open",()=>{if(conn&&conn!==c&&conn.open)try{conn.close()}catch(e){}conn=c;if(host())commit();else render()});c.on("data",onData);const g=()=>{if(conn===c){conn=null;render()}};c.on("close",g);c.on("error",g)}
+function start(){if(peer)try{peer.destroy()}catch(e){}peer=new Peer(pid(role),{debug:0,config:{iceServers:ICE}});peer.on("open",tryConn);
+peer.on("connection",c=>{if(c.peer!==pid(other())){c.close();return}setup(c)});peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+peer.on("error",e=>{if(e.type==="peer-unavailable")return;if(e.type==="unavailable-id"){setTimeout(start,3500);return}$("net").textContent="Bağlantı sorunu, yeniden deneniyor..."})}
+function tryConn(){if(host()||!peer||!peer.open||online()||Date.now()-last<4500)return;last=Date.now();setup(peer.connect(pid("gokhan"),{reliable:true}))}
+setInterval(()=>{tryConn();if(host()&&online())try{conn.send({t:"s",s:S})}catch(e){}},2500);
+setInterval(()=>{if(!host()||!online()||!S.fault||S.late||S.over)return;S.left--;if(S.left<=0){S.late=true;S.left=0;S.energy=Math.max(0,S.energy-10);S.depth=Math.max(14,S.depth-3);log("SÜRE DOLDU! Kuyu sıkıştı, geri çekilirken enerji ve derinlik kaybedildi. Arıza hâlâ duruyor.","er")}commit()},1000);
+setInterval(()=>{if(!host()||!online()||!S.machining)return;S.mp=Math.min(1,S.mp+.05);if(S.mp>=1){S.machining=false;S.mac=true;log("Parça tezgâhtan çıktı: işleme tamam, takmaya hazır.","ok")}commit()},400);
+async function wake(){try{if("wakeLock"in navigator)await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&role){wake();if(peer&&peer.disconnected)try{peer.reconnect()}catch(e){}tryConn()}});
+function render(){const on=online(),ce=role==="ceylan",go=role==="gokhan",ct=S.actor==="ceylan",f=fm(),nm=other()==="gokhan"?"Gökhan":"Ceylan";
+$("net").textContent=!role?"Bağlı değil":on?`${nm} bağlı`:(host()?"Ceylan'ın bağlanması bekleniyor...":"Gökhan'ın odayı açması bekleniyor...");
+$("stage").textContent=ct?"Sondaj Kulesi (Ceylan aktif, Gökhan izliyor)":"Tezgâh ve Kule (Gökhan aktif, Ceylan izliyor)";
+$("phase").textContent=ct?"Faz: Sondaj ve Operasyon":"Faz: Mühendislik ve Üretim";
+$("mD").textContent=S.depth.toFixed(1)+" m";$("mF").textContent=f[1];$("mT").textContent=`${S.torque} Nm • ${S.vib.toFixed(1)} mm/s`;$("mH").textContent=S.temp+" °C";$("mQ").textContent=S.flow.toFixed(1)+" L/dk";
+$("mon").innerHTML=f[2].map(m=>`<div class="card"><h4>İzleme kanalı</h4><p>${esc(m)}</p></div>`).join("");
+$("rate").value=S.rate;$("rl").textContent="Kademe "+S.rate;
+$("who").textContent=go?(ct?"Sıra Ceylan'da, sen izliyorsun":"Sıra sende"):"Seçimi Gökhan yapar";
+$("wrecks").innerHTML=W.map(w=>`<div class="card ${S.wreck===w.id?"sel":""}" data-w="${w.id}"><h4>${esc(w.t)}</h4><p>${esc(w.n)}</p><p style="margin-top:4px;color:#fcd34d">Kalan malzeme: ${S.uses[w.id]}</p></div>`).join("");
+$("mR").textContent=(S.rate*1.8*(f[1].includes("Buz")?.6:1)).toFixed(1)+" m/sa";$("mW").textContent=(20+S.rate*8)+" kN";$("bp").innerHTML=S.dis&&S.fault?bp(S.part):"";$("qs").innerHTML=qh();
+const fb=$("fb");if(S.fault){fb.textContent="Arıza: "+S.fault.t;fb.className="badge er";$("fd").textContent=`${S.fault.m} (Söküldü: ${S.dis?"evet":"hayır"}, üretildi: ${S.mac?"evet":"hayır"})`}else{fb.textContent="Sistem dengede";fb.className="badge ok";$("fd").textContent="Arıza yok. Sondaj ilerleyebilir."}
+$("mS").textContent=`Sol ${S.sol} / 30`;$("mE").textContent=Math.round(S.energy)+" %";
+if(S.fault)$("fd").textContent+=S.late?" SÜRE DOLDU, ceza uygulandı.":` Kalan süre: ${S.left} sn`;
+const dn=Math.min(DI.length,Math.floor((S.depth-14)/5)+S.repairs+1);$("dc").textContent=dn+" / "+DI.length;$("diary").innerHTML=DI.slice(0,dn).map(d=>`<div class="box" style="margin-top:6px"><b>${esc(d[0])}</b><br>${esc(d[1])}</div>`).join("");
+const op=role?other():null,open=S.sol>=10||S.water;$("ls").textContent=open?"Partner mektubu açık":"Sol 10'da açılır";$("lp").innerHTML=!role?"":open?`<b>${op==="gokhan"?"Gökhan":"Ceylan"}'ın mektubu</b><br>${esc(S.letters[op]||"(Henüz yazmadı)")}`:"Kilitli.";
+if(role&&document.activeElement!==$("lt")&&$("lt").value!==S.letters[role])$("lt").value=S.letters[role]||"";
+$("wt").disabled=!(on&&ce&&ct&&!S.fault&&!S.over);
+$("adv").disabled=!(on&&ce&&ct&&!S.fault&&!S.over&&S.energy>0);$("wat").disabled=!(on&&ce&&ct&&!S.fault);$("rate").disabled=!(on&&ce);
+$("dis").disabled=!(on&&go&&S.fault&&S.diag&&!S.dis);$("mac").disabled=!(on&&go&&S.fault&&S.dis&&S.m&&S.c&&!S.mac&&!S.machining);$("ins").disabled=!(on&&go&&S.mac);$("ur").disabled=!(on&&ce&&ct&&!S.fault&&!S.over&&S.energy>=6);$("reset").style.display=go?"":"none";
+$("aC").classList.toggle("on",ct&&!S.fault);$("aG").classList.toggle("on",!ct||!!S.fault);$("aC").classList.toggle("al",!!S.fault);
+$("lC").setAttribute("fill",S.fault?"#ef4444":ct?"#38bdf8":"#94a3b8");$("lG").setAttribute("fill",!ct?"#fbbf24":"#38bdf8");
+$("sC").textContent=S.fault?"Arıza bildirdi":ct?"Sondajda":"İzliyor";$("sG").textContent=S.fault?"Sök-tak ve üretim":!ct?"Tezgâhta":"İzliyor";
+$("log").innerHTML=S.logs.map(l=>`<div class="${l.k}">${esc(l.t)}</div>`).join("");
+const r=$("rep");if(S.water){r.style.display="block";r.innerHTML=`<b>SU KEŞİF RAPORU</b><p>${S.depth.toFixed(1)} m derinlikte (${esc(f[1])}) su katmanı doğrulandı. Kuyu sıcaklığı ${S.temp} °C, debi ${S.flow.toFixed(1)} L/dk.</p>`}else if(S.over){r.style.display="block";r.innerHTML="<b>GÖREV BAŞARISIZ</b><p>Dönüş aracının kalkış penceresi kapandı. Gökhan yeni seans başlatabilir. Bu sefer zamanı ve enerjiyi daha dikkatli kullanın.</p>"}else r.style.display="none";
+if(S.hug&&S.hug!==lastHug){lastHug=S.hug;["aG","aC"].forEach(i=>$(i).classList.add("hug"));$("heart").classList.add("show");setTimeout(()=>{["aG","aC"].forEach(i=>$(i).classList.remove("hug"));$("heart").classList.remove("show")},1600)}}
+function chips(x,px,py){for(let q=0;q<16;q++){const t=(tick*2+q*.37)%1;x.fillStyle="#fde047";x.fillRect(px+t*80+(q%3)*5,py-Math.sin(t*Math.PI)*70-(q%4)*6,6,3)}}
+function rig(x,w,h){const y0=h*.3,g=x.createLinearGradient(0,0,0,y0);g.addColorStop(0,"#24110c");g.addColorStop(1,"#6e2c16");x.fillStyle=g;x.fillRect(0,0,w,y0);
+[["#6b4a37",0,.2],["#7a5a45",.2,.45],["#3f7e96",.45,.7],["#4a4d59",.7,1]].forEach(a=>{x.fillStyle=a[0];x.fillRect(0,y0+a[1]*(h-y0),w,(a[2]-a[1])*(h-y0)+1)});
+const cx=w*.5,dp=y0+10+Math.min(1,(S.depth-14)/40)*(h-y0-30);
+x.strokeStyle="#f59e0b";x.lineWidth=5;x.beginPath();x.moveTo(cx-50,y0);x.lineTo(cx,20);x.lineTo(cx+50,y0);x.stroke();
+x.fillStyle="#0b0908";x.fillRect(cx-9,y0,18,dp-y0);x.strokeStyle=S.fault?"#ef4444":"#38bdf8";x.lineWidth=6;x.beginPath();x.moveTo(cx,30);x.lineTo(cx,dp);x.stroke();
+x.save();x.translate(cx,dp);x.rotate(tick*(S.fault?0:6));x.fillStyle="#e2e8f0";for(let i=0;i<3;i++){x.rotate(2.09);x.fillRect(-3,0,6,18)}x.restore();
+if(!S.fault)for(let i=0;i<14;i++){const t=(tick*.8+i*.13)%1;x.fillStyle="#fbbf24";x.fillRect(cx+(i%2?12:-16),dp-t*(dp-y0),4,4)}
+x.fillStyle="#fff7ed";x.font="28px sans-serif";x.fillText(`${S.depth.toFixed(1)} m · ROP ${(S.rate*1.8).toFixed(1)} m/sa · WOB ${20+S.rate*8} kN`,20,h-14)}
+function shop(x,w,h){x.fillStyle="#1a1411";x.fillRect(0,0,w,h);x.fillStyle="#2b1f19";x.fillRect(0,h*.8,w,h*.2);
+const p=S.mac?1:S.mp,m=S.m||(S.part==="mod"?"cncfreze":"unitorna"),on=S.machining,cy=h*.45,nm={unitorna:"ÜNİVERSAL TORNA",cnctorna:"CNC TORNA",cncfreze:"CNC FREZE"}[m];
+if(m==="cncfreze"){const bx=260,bw=460,by=cy-10,pass=4,pi=Math.floor(p*pass),fp=(p*pass)%1,xs=bx+(pi%2?1-fp:fp)*bw;
+x.fillStyle="#8c9aa8";x.fillRect(bx,by,bw,90);
+for(let i=0;i<=Math.min(pi,pass-1);i++){const y=by+10+i*20;x.fillStyle="#3b2f28";if(i<pi)x.fillRect(bx,y,bw,12);else if(i%2)x.fillRect(xs,y,bx+bw-xs,12);else x.fillRect(bx,y,xs-bx,12)}
+const ty=by+10+Math.min(pi,pass-1)*20;
+if(p<1){x.fillStyle="#cbd5e1";x.fillRect(xs-18,ty-120,36,120);x.save();x.translate(xs,ty+6);x.fillStyle="#38bdf8";x.rotate(tick*(on?9:0));for(let i=0;i<4;i++){x.rotate(1.57);x.fillRect(0,-3,18,6)}x.restore();if(on)chips(x,xs,ty)}}
+else{const L=520,x0=250,R0=46,pr=({bit:[[0,.5,22],[.5,.8,32],[.8,1,12]],bush:[[0,.2,34],[.2,.8,40],[.8,1,34]]})[S.part]||[[0,1,30]],tx=x0+p*L;
+x.fillStyle="#475569";x.fillRect(x0-70,cy-60,70,120);
+pr.forEach(s=>{const a=x0+s[0]*L,b=x0+s[1]*L,e=Math.max(a,Math.min(tx,b));if(e>a){x.fillStyle="#d7e3ee";x.fillRect(a,cy-s[2],e-a,2*s[2])}if(b>e){x.fillStyle="#8c9aa8";x.fillRect(e,cy-R0,b-e,2*R0)}});
+x.fillStyle="rgba(255,255,255,.22)";for(let k=0;k<5;k++)x.fillRect(x0,cy+Math.sin(tick*(on?10:0)+k*1.3)*R0*.8,L*Math.min(1,.2+p),2);
+if(p<1){x.fillStyle="#f59e0b";x.beginPath();x.moveTo(tx,cy-R0);x.lineTo(tx+34,cy-R0-50);x.lineTo(tx-4,cy-R0-50);x.fill();if(on){chips(x,tx,cy-R0);if(S.c!=="yuksek"){x.strokeStyle="#38bdf8";x.lineWidth=3;for(let i=0;i<4;i++){x.beginPath();x.moveTo(tx+60,cy-R0-110);x.lineTo(tx+8+i*3,cy-R0-6);x.stroke()}}}}}
+x.fillStyle="#fff7ed";x.font="28px sans-serif";x.fillText(`${nm} · ${on?"işleniyor":S.mac?"tamamlandı":"bekliyor"} · %${Math.round(p*100)}`,20,h-14)}
+function draw(){tick+=.05;const c=$("cv"),x=c.getContext("2d"),w=c.width,h=c.height;x.clearRect(0,0,w,h);if(S.actor==="ceylan")rig(x,w,h);else shop(x,w,h);requestAnimationFrame(draw)}
+$("wrecks").onclick=e=>{const c=e.target.closest("[data-w]");if(c&&role==="gokhan")act("wreck",c.dataset.w)};
+$("qs").onclick=e=>{if(role!=="gokhan")return;const d=e.target.closest("[data-d],[data-m],[data-c]");if(!d)return;const D=d.dataset;if(D.d)act("diagnose",D.d);else if(D.m)act("mach",D.m);else if(D.c)act("cut",D.c)};$("ur").onclick=()=>act("ream");
+$("adv").onclick=()=>act("advance");$("wt").onclick=()=>act("wait");$("lsv").onclick=()=>act("letter",$("lt").value);$("wat").onclick=()=>act("water");$("rate").oninput=e=>act("rate",e.target.value);
+$("dis").onclick=()=>act("dismantle");$("mac").onclick=()=>act("machine");$("ins").onclick=()=>act("install");
+$("reset").onclick=()=>{if(confirm("Seans sıfırlansın mı?"))act("reset")};
+$("go").onclick=()=>{code=$("pass").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9]/g,"");if(code.length<4){$("net").textContent="Şifre en az 4 harf ya da rakam olmalı";return}
+role=$("role").value;try{localStorage.setItem("mars_role",role);if(host()){const r=localStorage.getItem(KEY);if(r)S={...fresh(),...JSON.parse(r)}}}catch(e){}$("login").style.display="none";start();wake();render()};
+try{const r=localStorage.getItem("mars_role");if(r)$("role").value=r}catch(e){}
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+render();draw();
+</script></body></html>
